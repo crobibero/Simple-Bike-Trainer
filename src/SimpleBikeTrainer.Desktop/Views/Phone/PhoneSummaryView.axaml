@@ -1,0 +1,217 @@
+<UserControl x:Class="SimpleBikeTrainer.Desktop.Views.Phone.PhoneSummaryView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:SimpleBikeTrainer.Desktop.Controls"
+             xmlns:r="using:SimpleBikeTrainer.Desktop.Resources"
+             xmlns:shadui="clr-namespace:ShadUI;assembly=ShadUI"
+             xmlns:vm="using:SimpleBikeTrainer.Desktop.ViewModels"
+             x:DataType="vm:SummaryViewModel">
+    <!--  The summary on a phone: the same cards as on the desktop, one above the other.  -->
+    <UserControl.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Padding" Value="12" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel Margin="12,8,12,10">
+        <Grid Margin="0,0,0,10"
+              ColumnDefinitions="*,Auto"
+              DockPanel.Dock="Top">
+            <StackPanel VerticalAlignment="Center"
+                        Spacing="1">
+                <TextBlock Classes="h2"
+                           Text="{Binding Title}"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="muted"
+                           FontSize="12"
+                           Text="{Binding Subtitle}"
+                           TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <Button Grid.Column="1"
+                    Margin="8,0,0,0"
+                    VerticalAlignment="Center"
+                    Classes="Primary"
+                    Command="{Binding DoneCommand}"
+                    Content="{x:Static r:Strings.Summary_Done}" />
+        </Grid>
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="10">
+                <ItemsControl ItemsSource="{Binding Headline}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="2" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:StatRow">
+                            <StackPanel Margin="0,0,8,8">
+                                <TextBlock Classes="label"
+                                           FontSize="11"
+                                           Text="{Binding Label}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock FontFeatures="+tnum"
+                                           FontSize="22"
+                                           FontWeight="Bold"
+                                           Text="{Binding Value}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <c:WorkoutChart Height="120"
+                                Ftp="{Binding Ftp}"
+                                Points="{Binding Points}"
+                                Position="{Binding ChartEnd}"
+                                Workout="{Binding Workout}" />
+
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="label"
+                                   Text="{x:Static r:Strings.Summary_Upload}" />
+                        <ItemsControl ItemsSource="{Binding Uploads}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:UploadRow">
+                                    <StackPanel Margin="0,2">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <CheckBox Content="{Binding Name}"
+                                                      FontWeight="SemiBold"
+                                                      IsChecked="{Binding Selected}"
+                                                      IsEnabled="{Binding Available}" />
+                                            <Button Grid.Column="1"
+                                                    Classes="Outline"
+                                                    Command="{Binding $parent[UserControl].((vm:SummaryViewModel)DataContext).OpenUrlCommand}"
+                                                    CommandParameter="{Binding Url}"
+                                                    Content="{x:Static r:Strings.Summary_Open}"
+                                                    IsVisible="{Binding HasUrl}" />
+                                        </Grid>
+                                        <StackPanel Margin="28,0,0,0"
+                                                    Orientation="Horizontal"
+                                                    Spacing="8">
+                                            <shadui:Loading Width="16"
+                                                            Height="16"
+                                                            IsVisible="{Binding IsBusy}" />
+                                            <TextBlock FontSize="12"
+                                                       Foreground="{Binding StatusBrush}"
+                                                       Text="{Binding Status}"
+                                                       TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <WrapPanel ItemSpacing="8"
+                                   LineSpacing="8">
+                            <Button Classes="Primary"
+                                    Command="{Binding UploadCommand}"
+                                    Content="{x:Static r:Strings.Summary_UploadSelected}" />
+                            <Button Classes="Outline"
+                                    Command="{Binding OpenFolderCommand}"
+                                    Content="{x:Static vm:SummaryViewModel.FitButtonText}"
+                                    IsVisible="{Binding HasFit}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!--  Ramp test FTP  -->
+                <Border Classes="card"
+                        IsVisible="{Binding HasFtpEstimate}">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="label"
+                                   Text="{x:Static r:Strings.Common_Ftp}" />
+                        <TextBlock Text="{Binding FtpText}"
+                                   TextWrapping="Wrap" />
+                        <Button HorizontalAlignment="Left"
+                                Classes="Outline"
+                                Command="{Binding SetFtpCommand}"
+                                Content="{x:Static r:Strings.Summary_SetFtp}" />
+                        <TextBlock Classes="muted"
+                                   Text="{Binding FtpStatus}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card">
+                    <StackPanel Spacing="2">
+                        <TextBlock Margin="0,0,0,4"
+                                   Classes="label"
+                                   Text="{x:Static r:Strings.Summary_Details}" />
+                        <ItemsControl ItemsSource="{Binding Stats}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:StatRow">
+                                    <Grid Margin="0,2"
+                                          ColumnDefinitions="*,Auto">
+                                        <TextBlock Classes="muted"
+                                                   FontSize="13"
+                                                   Text="{Binding Label}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Grid.Column="1"
+                                                   Margin="8,0,0,0"
+                                                   Classes="stat"
+                                                   FontSize="13"
+                                                   Text="{Binding Value}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!--  Without max power and cadence, which the desktop shows.  -->
+                <Border Classes="card"
+                        IsVisible="{Binding HasLaps}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="label"
+                                   Text="{x:Static r:Strings.Summary_Laps}" />
+                        <Grid ColumnDefinitions="28,*,*,*,*">
+                            <Grid.Styles>
+                                <Style Selector="TextBlock">
+                                    <Setter Property="FontSize" Value="12" />
+                                </Style>
+                            </Grid.Styles>
+                            <TextBlock Classes="muted"
+                                       Text="{x:Static r:Strings.Summary_LapNumber}" />
+                            <TextBlock Grid.Column="1"
+                                       Classes="muted"
+                                       Text="{x:Static r:Strings.Common_Time}" />
+                            <TextBlock Grid.Column="2"
+                                       Classes="muted"
+                                       Text="{x:Static r:Strings.Summary_AvgW}" />
+                            <TextBlock Grid.Column="3"
+                                       Classes="muted"
+                                       Text="{x:Static r:Strings.Common_AvgHr}" />
+                            <TextBlock Grid.Column="4"
+                                       Classes="muted"
+                                       Text="{x:Static r:Strings.Common_OnTarget}"
+                                       TextTrimming="CharacterEllipsis" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Laps}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:LapRow">
+                                    <Grid Margin="0,1"
+                                          ColumnDefinitions="28,*,*,*,*">
+                                        <Grid.Styles>
+                                            <Style Selector="TextBlock">
+                                                <Setter Property="FontSize" Value="13" />
+                                                <Setter Property="FontFeatures" Value="+tnum" />
+                                            </Style>
+                                        </Grid.Styles>
+                                        <TextBlock Text="{Binding Number}" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{Binding Time}" />
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{Binding AvgPower}" />
+                                        <TextBlock Grid.Column="3"
+                                                   Text="{Binding AvgHr}" />
+                                        <TextBlock Grid.Column="4"
+                                                   Text="{Binding OnTarget}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

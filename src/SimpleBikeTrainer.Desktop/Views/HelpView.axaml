@@ -1,11 +1,13 @@
 ﻿<UserControl x:Class="SimpleBikeTrainer.Desktop.Views.HelpView"
              xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:SimpleBikeTrainer.Desktop.Controls"
              xmlns:r="using:SimpleBikeTrainer.Desktop.Resources"
              xmlns:v="using:SimpleBikeTrainer.Desktop.Views">
-    <!--  Shown in the help panel. Two columns, so it fits a 900-pixel-high window without scrolling.  -->
-    <Grid ColumnDefinitions="*,36,*">
-        <Grid.Styles>
+    <!--  Shown in the help panel. Two columns, so it fits a 900-pixel-high window without scrolling; one on a phone.  -->
+    <c:Columns MinColumnWidth="380"
+               Spacing="36">
+        <c:Columns.Styles>
             <Style Selector="TextBlock">
                 <Setter Property="TextWrapping" Value="Wrap" />
                 <Setter Property="FontSize" Value="13" />
@@ -23,7 +25,7 @@
             <Style Selector="Grid.term">
                 <Setter Property="Margin" Value="0,3" />
             </Style>
-        </Grid.Styles>
+        </c:Columns.Styles>
 
         <StackPanel>
             <TextBlock Classes="label"
@@ -102,8 +104,7 @@
             </Grid>
         </StackPanel>
 
-        <StackPanel Grid.Column="2"
-                    Spacing="16">
+        <StackPanel Spacing="16">
             <StackPanel Spacing="6">
                 <TextBlock Classes="label"
                            Text="{x:Static r:Strings.Help_Chart}" />
@@ -158,5 +159,5 @@
                 </Grid>
             </StackPanel>
         </StackPanel>
-    </Grid>
+    </c:Columns>
 </UserControl>

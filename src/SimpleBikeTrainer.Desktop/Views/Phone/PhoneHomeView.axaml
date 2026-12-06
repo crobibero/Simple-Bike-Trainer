@@ -1,0 +1,271 @@
+<UserControl x:Class="SimpleBikeTrainer.Desktop.Views.Phone.PhoneHomeView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:SimpleBikeTrainer.Desktop.Controls"
+             xmlns:icons="https://github.com/oneo-me/fluentui-icons-like"
+             xmlns:p="using:SimpleBikeTrainer.Desktop.Views.Phone"
+             xmlns:r="using:SimpleBikeTrainer.Desktop.Resources"
+             xmlns:s="using:SimpleBikeTrainer.Desktop.Services"
+             xmlns:shadui="clr-namespace:ShadUI;assembly=ShadUI"
+             xmlns:v="using:SimpleBikeTrainer.Desktop.Views"
+             xmlns:vm="using:SimpleBikeTrainer.Desktop.ViewModels"
+             x:DataType="vm:HomeViewModel">
+    <!--  One list of rides, the chosen one opening to show its steps, and Start under it.  -->
+    <UserControl.Styles>
+        <Style Selector="Button.icon">
+            <Setter Property="Width" Value="38" />
+            <Setter Property="Height" Value="38" />
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="19" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="ListBox.workouts ListBoxItem">
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel Margin="12,8,12,10">
+        <Grid Margin="0,0,0,10"
+              ColumnDefinitions="*,Auto"
+              DockPanel.Dock="Top">
+            <StackPanel VerticalAlignment="Center"
+                        Spacing="1">
+                <TextBlock Classes="h2"
+                           Text="{Binding AppName}"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="muted"
+                           FontSize="12"
+                           Text="{Binding AthleteText}"
+                           TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <StackPanel Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal"
+                        Spacing="2">
+                <Button AutomationProperties.Name="{x:Static r:Strings.Home_Open}"
+                        Classes="icon Ghost"
+                        Command="{Binding OpenFileCommand}"
+                        ToolTip.Tip="{x:Static r:Strings.Home_OpenTip}">
+                    <icons:FluentIcon Size="Size20"
+                                      Symbol="FolderOpen" />
+                </Button>
+                <Button AutomationProperties.Name="{x:Static r:Strings.Home_History}"
+                        Classes="icon Ghost"
+                        Command="{Binding HistoryCommand}"
+                        ToolTip.Tip="{x:Static r:Strings.Home_HistoryTip}">
+                    <icons:FluentIcon Size="Size20"
+                                      Symbol="History" />
+                </Button>
+                <Button AutomationProperties.Name="{x:Static r:Strings.Home_Settings}"
+                        Classes="icon Ghost"
+                        Command="{Binding SettingsCommand}">
+                    <icons:FluentIcon Size="Size20"
+                                      Symbol="Settings" />
+                </Button>
+                <Button AutomationProperties.Name="{x:Static r:Strings.Common_HelpTip}"
+                        Classes="icon Ghost"
+                        Command="{Binding $parent[v:MainView].((vm:MainWindowViewModel)DataContext).ShowHelpCommand}"
+                        ToolTip.Tip="{x:Static r:Strings.Common_HelpTip}">
+                    <icons:FluentIcon Size="Size20"
+                                      Symbol="QuestionCircle" />
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Margin="0,10,0,0"
+                    DockPanel.Dock="Bottom"
+                    Spacing="8">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Classes="muted"
+                               FontSize="12"
+                               IsVisible="{Binding !Devices.HasConnected}"
+                               Text="{x:Static r:Strings.Home_NoDevices}"
+                               TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Devices.Rows}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel ItemSpacing="12" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="s:DeviceRow">
+                                <StackPanel Orientation="Horizontal"
+                                            Spacing="6">
+                                    <Ellipse Width="8"
+                                             Height="8"
+                                             Fill="{DynamicResource GoodBrush}"
+                                             IsVisible="{Binding Connected}" />
+                                    <Ellipse Width="8"
+                                             Height="8"
+                                             Fill="{DynamicResource BadBrush}"
+                                             IsVisible="{Binding !Connected}" />
+                                    <TextBlock Classes="muted"
+                                               FontSize="12"
+                                               Text="{Binding Name}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <Button Grid.Column="1"
+                        Margin="8,0,0,0"
+                        Classes="Outline"
+                        Command="{Binding ShowDevicesCommand}"
+                        ToolTip.Tip="{x:Static r:Strings.Home_DevicesTip}">
+                    <c:IconLabel Symbol="Bluetooth"
+                                 Text="{x:Static r:Strings.Home_Devices}" />
+                </Button>
+            </Grid>
+            <Button Height="52"
+                    HorizontalAlignment="Stretch"
+                    HorizontalContentAlignment="Center"
+                    Classes="Primary"
+                    Command="{Binding StartCommand}"
+                    FontSize="18">
+                <c:IconLabel Size="Size24"
+                             Symbol="Play"
+                             Text="{x:Static r:Strings.Home_StartRide}" />
+            </Button>
+        </StackPanel>
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <!--  Rides cut off by a crash or power loss.  -->
+                <ItemsControl ItemsSource="{Binding Interrupted}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:InterruptedRow">
+                            <Border Margin="0,0,0,10"
+                                    Padding="12"
+                                    BorderBrush="{DynamicResource WarnBrush}"
+                                    Classes="card">
+                                <StackPanel Spacing="8">
+                                    <StackPanel Orientation="Horizontal"
+                                                Spacing="8">
+                                        <icons:FluentIcon Foreground="{DynamicResource WarnBrush}"
+                                                          Size="Size20"
+                                                          Symbol="ArchiveArrowBack" />
+                                        <TextBlock VerticalAlignment="Center"
+                                                   FontWeight="SemiBold"
+                                                   Text="{x:Static r:Strings.Home_Unfinished}" />
+                                    </StackPanel>
+                                    <TextBlock Classes="muted"
+                                               FontSize="13"
+                                               Text="{Binding Text}"
+                                               TextWrapping="Wrap" />
+                                    <StackPanel Orientation="Horizontal"
+                                                Spacing="8">
+                                        <Button Classes="Primary"
+                                                Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).RecoverCommand}"
+                                                CommandParameter="{Binding}"
+                                                Content="{x:Static r:Strings.Home_Review}" />
+                                        <Button Classes="Outline"
+                                                Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).DiscardCommand}"
+                                                CommandParameter="{Binding}"
+                                                Content="{Binding DiscardLabel}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Grid Margin="2,0,0,4"
+                      ColumnDefinitions="*,Auto">
+                    <TextBlock VerticalAlignment="Center"
+                               Classes="label"
+                               Text="{x:Static r:Strings.Home_Planned}" />
+                    <Button Grid.Column="1"
+                            Width="32"
+                            Height="32"
+                            MinHeight="32"
+                            AutomationProperties.Name="{x:Static r:Strings.Home_RefreshTip}"
+                            Classes="icon Ghost"
+                            Command="{Binding RefreshCommand}"
+                            CornerRadius="16"
+                            ToolTip.Tip="{x:Static r:Strings.Home_RefreshTip}">
+                        <icons:FluentIcon Size="Size20"
+                                          Symbol="ArrowClockwise" />
+                    </Button>
+                </Grid>
+                <StackPanel Margin="2,4,0,12"
+                            IsVisible="{Binding IsLoading}"
+                            Orientation="Horizontal"
+                            Spacing="10">
+                    <shadui:Loading Width="20"
+                                    Height="20" />
+                    <TextBlock VerticalAlignment="Center"
+                               Classes="muted"
+                               Text="{x:Static r:Strings.Home_Loading}" />
+                </StackPanel>
+                <TextBlock Margin="2,0,0,10"
+                           Classes="muted"
+                           FontSize="13"
+                           IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}"
+                           Text="{Binding Status}"
+                           TextWrapping="Wrap" />
+
+                <!--  Why planned rides did not load, and what to do about it.  -->
+                <Border Margin="0,0,0,10"
+                        Padding="12"
+                        BorderBrush="{DynamicResource BadBrush}"
+                        Classes="card"
+                        IsVisible="{Binding HasLoadError}">
+                    <StackPanel Spacing="8">
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="8">
+                            <icons:FluentIcon Foreground="{DynamicResource BadBrush}"
+                                              Size="Size20"
+                                              Symbol="ErrorCircle" />
+                            <TextBlock VerticalAlignment="Center"
+                                       FontWeight="SemiBold"
+                                       Text="{x:Static r:Strings.Home_LoadFailed}" />
+                        </StackPanel>
+                        <TextBlock Classes="muted"
+                                   FontSize="13"
+                                   Text="{Binding LoadError}"
+                                   TextWrapping="Wrap" />
+                        <WrapPanel ItemSpacing="8"
+                                   LineSpacing="8">
+                            <Button Classes="Outline"
+                                    Command="{Binding RefreshCommand}"
+                                    Content="{x:Static r:Strings.Home_TryAgain}" />
+                            <Button Classes="Outline"
+                                    Command="{Binding SettingsCommand}"
+                                    Content="{x:Static r:Strings.Home_OpenSettings}"
+                                    IsVisible="{Binding LoadErrorNeedsSettings}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <ListBox Background="Transparent"
+                         Classes="workouts"
+                         ItemsSource="{Binding PlannedCards}"
+                         ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                         SelectedItem="{Binding SelectedPlanned}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:WorkoutCard">
+                            <p:PhoneWorkoutCard />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <TextBlock Margin="2,8,0,8"
+                           Classes="label"
+                           Text="{x:Static r:Strings.Home_OtherRides}" />
+                <ListBox Background="Transparent"
+                         Classes="workouts"
+                         ItemsSource="{Binding OtherCards}"
+                         ScrollViewer.VerticalScrollBarVisibility="Disabled"
+                         SelectedItem="{Binding SelectedOther}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:WorkoutCard">
+                            <p:PhoneWorkoutCard />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

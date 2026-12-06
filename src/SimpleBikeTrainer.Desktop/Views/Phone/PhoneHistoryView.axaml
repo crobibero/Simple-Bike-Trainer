@@ -1,0 +1,122 @@
+<UserControl x:Class="SimpleBikeTrainer.Desktop.Views.Phone.PhoneHistoryView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:icons="https://github.com/oneo-me/fluentui-icons-like"
+             xmlns:r="using:SimpleBikeTrainer.Desktop.Resources"
+             xmlns:shadui="clr-namespace:ShadUI;assembly=ShadUI"
+             xmlns:vm="using:SimpleBikeTrainer.Desktop.ViewModels"
+             x:DataType="vm:HistoryViewModel">
+    <!--  The history on a phone: each ride on two lines in place of the desktop's table.  -->
+    <DockPanel Margin="12,8,12,10">
+        <Grid Margin="0,0,0,10"
+              ColumnDefinitions="*,Auto"
+              DockPanel.Dock="Top">
+            <StackPanel VerticalAlignment="Center"
+                        Spacing="1">
+                <TextBlock Classes="h2"
+                           Text="{x:Static r:Strings.History_Title}" />
+                <TextBlock Classes="muted"
+                           FontSize="12"
+                           Text="{Binding TotalText}"
+                           TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <Button Grid.Column="1"
+                    Margin="8,0,0,0"
+                    VerticalAlignment="Center"
+                    Classes="Primary"
+                    Command="{Binding BackCommand}"
+                    Content="{x:Static r:Strings.Common_Back}" />
+        </Grid>
+
+        <StackPanel Margin="0,0,0,10"
+                    DockPanel.Dock="Top"
+                    Spacing="2">
+            <TextBlock Classes="label"
+                       FontSize="11"
+                       Text="{x:Static r:Strings.History_ThisWeek}" />
+            <TextBlock FontWeight="SemiBold"
+                       Text="{Binding WeekText}"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+
+        <TextBlock Margin="0,0,0,10"
+                   DockPanel.Dock="Top"
+                   Foreground="{DynamicResource BadBrush}"
+                   IsVisible="{Binding Status, Converter={x:Static ObjectConverters.IsNotNull}}"
+                   Text="{Binding Status}"
+                   TextWrapping="Wrap" />
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+                <StackPanel Margin="0,8"
+                            IsVisible="{Binding IsLoading}"
+                            Orientation="Horizontal"
+                            Spacing="10">
+                    <shadui:Loading Width="20"
+                                    Height="20" />
+                    <TextBlock VerticalAlignment="Center"
+                               Classes="muted"
+                               Text="{x:Static r:Strings.History_Loading}" />
+                </StackPanel>
+                <TextBlock Margin="0,8"
+                           Classes="muted"
+                           IsVisible="{Binding IsEmpty}"
+                           Text="{x:Static r:Strings.History_Empty}"
+                           TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Rides}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:HistoryRow">
+                            <Button Padding="0,10"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Stretch"
+                                    Classes="row"
+                                    Command="{Binding $parent[UserControl].((vm:HistoryViewModel)DataContext).OpenCommand}"
+                                    CommandParameter="{Binding}">
+                                <Grid ColumnDefinitions="*,Auto"
+                                      RowDefinitions="Auto,Auto">
+                                    <TextBlock FontWeight="SemiBold"
+                                               Text="{Binding Name}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Column="1"
+                                               Margin="8,0,0,0"
+                                               Classes="muted"
+                                               FontSize="12"
+                                               Text="{Binding When}" />
+                                    <StackPanel Grid.Row="1"
+                                                Grid.ColumnSpan="2"
+                                                Margin="0,2,0,0"
+                                                Orientation="Horizontal"
+                                                Spacing="12">
+                                        <StackPanel.Styles>
+                                            <Style Selector="TextBlock">
+                                                <Setter Property="FontSize" Value="13" />
+                                                <Setter Property="Foreground" Value="{DynamicResource MutedColor}" />
+                                            </Style>
+                                        </StackPanel.Styles>
+                                        <icons:FluentIcon VerticalAlignment="Center"
+                                                          Foreground="{DynamicResource GoodBrush}"
+                                                          IsVisible="{Binding IsUploaded}"
+                                                          Size="Size16"
+                                                          Symbol="CloudCheckmark" />
+                                        <icons:FluentIcon VerticalAlignment="Center"
+                                                          Foreground="{DynamicResource MutedColor}"
+                                                          IsVisible="{Binding !IsUploaded}"
+                                                          Size="Size16"
+                                                          Symbol="CloudOff" />
+                                        <TextBlock Text="{Binding Duration}" />
+                                        <TextBlock Text="{Binding Distance}" />
+                                        <TextBlock Text="{Binding Power}" />
+                                        <TextBlock>
+                                            <Run Text="{Binding Tss}" />
+                                            <Run Text="{x:Static r:Strings.Common_Tss}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

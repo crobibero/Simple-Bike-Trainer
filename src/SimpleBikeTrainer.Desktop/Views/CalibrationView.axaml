@@ -7,7 +7,7 @@
              xmlns:shadui="clr-namespace:ShadUI;assembly=ShadUI"
              xmlns:vm="using:SimpleBikeTrainer.Desktop.ViewModels"
              x:DataType="vm:CalibrationViewModel">
-    <DockPanel Margin="24">
+    <DockPanel Classes="page">
         <Grid Margin="0,0,0,16"
               ColumnDefinitions="Auto,*,Auto"
               DockPanel.Dock="Top">
@@ -32,61 +32,63 @@
             </Button>
         </Grid>
 
-        <Border MaxWidth="900"
-                Padding="28"
-                HorizontalAlignment="Left"
-                VerticalAlignment="Top"
-                Classes="card">
-            <StackPanel Spacing="18">
-                <TextBlock Classes="label"
-                           Text="{x:Static r:Strings.Cal_SpinDown}" />
-                <TextBlock FontSize="15"
-                           Text="{Binding Instruction}"
-                           TextWrapping="Wrap" />
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <Border MaxWidth="900"
+                    Padding="28"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top"
+                    Classes="card">
+                <StackPanel Spacing="18">
+                    <TextBlock Classes="label"
+                               Text="{x:Static r:Strings.Cal_SpinDown}" />
+                    <TextBlock FontSize="15"
+                               Text="{Binding Instruction}"
+                               TextWrapping="Wrap" />
 
-                <StackPanel IsVisible="{Binding IsSupported}"
-                            Spacing="18">
-                    <StackPanel Orientation="Horizontal"
-                                Spacing="40">
-                        <StackPanel>
-                            <TextBlock Classes="label"
-                                       Text="{x:Static r:Strings.Cal_Speed}" />
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Classes="big"
-                                           Text="{Binding Speed}" />
-                                <TextBlock Classes="unit"
-                                           Text="{Binding SpeedUnit}" />
+                    <StackPanel IsVisible="{Binding IsSupported}"
+                                Spacing="18">
+                        <WrapPanel ItemSpacing="40"
+                                   LineSpacing="12">
+                            <StackPanel>
+                                <TextBlock Classes="label"
+                                           Text="{x:Static r:Strings.Cal_Speed}" />
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="big"
+                                               Text="{Binding Speed}" />
+                                    <TextBlock Classes="unit"
+                                               Text="{Binding SpeedUnit}" />
+                                </StackPanel>
                             </StackPanel>
+                            <StackPanel MaxWidth="460"
+                                        VerticalAlignment="Center"
+                                        Spacing="6">
+                                <TextBlock FontSize="18"
+                                           FontWeight="SemiBold"
+                                           Text="{Binding Step}"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Classes="muted"
+                                           Text="{Binding Target}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </WrapPanel>
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="12">
+                            <Button Classes="Primary"
+                                    Command="{Binding StartCommand}">
+                                <c:IconLabel Symbol="Options"
+                                             Text="{x:Static r:Strings.Cal_Start}" />
+                            </Button>
+                            <shadui:Loading Width="24"
+                                            Height="24"
+                                            IsVisible="{Binding IsRunning}" />
+                            <icons:FluentIcon Foreground="{DynamicResource GoodBrush}"
+                                              IsVisible="{Binding Succeeded, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:True}}"
+                                              Size="Size32"
+                                              Symbol="CheckmarkCircle" />
                         </StackPanel>
-                        <StackPanel MaxWidth="460"
-                                    VerticalAlignment="Center"
-                                    Spacing="6">
-                            <TextBlock FontSize="18"
-                                       FontWeight="SemiBold"
-                                       Text="{Binding Step}"
-                                       TextWrapping="Wrap" />
-                            <TextBlock Classes="muted"
-                                       Text="{Binding Target}"
-                                       TextWrapping="Wrap" />
-                        </StackPanel>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal"
-                                Spacing="12">
-                        <Button Classes="Primary"
-                                Command="{Binding StartCommand}">
-                            <c:IconLabel Symbol="Options"
-                                         Text="{x:Static r:Strings.Cal_Start}" />
-                        </Button>
-                        <shadui:Loading Width="24"
-                                        Height="24"
-                                        IsVisible="{Binding IsRunning}" />
-                        <icons:FluentIcon Foreground="{DynamicResource GoodBrush}"
-                                          IsVisible="{Binding Succeeded, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:True}}"
-                                          Size="Size32"
-                                          Symbol="CheckmarkCircle" />
                     </StackPanel>
                 </StackPanel>
-            </StackPanel>
-        </Border>
+            </Border>
+        </ScrollViewer>
     </DockPanel>
 </UserControl>

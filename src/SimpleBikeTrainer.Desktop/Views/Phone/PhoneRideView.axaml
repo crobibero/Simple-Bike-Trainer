@@ -1,0 +1,456 @@
+﻿<UserControl x:Class="SimpleBikeTrainer.Desktop.Views.Phone.PhoneRideView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:SimpleBikeTrainer.Desktop.Controls"
+             xmlns:icons="https://github.com/oneo-me/fluentui-icons-like"
+             xmlns:r="using:SimpleBikeTrainer.Desktop.Resources"
+             xmlns:v="using:SimpleBikeTrainer.Desktop.Views"
+             xmlns:vm="using:SimpleBikeTrainer.Desktop.ViewModels"
+             x:DataType="vm:RideViewModel">
+    <!--
+        The ride on a phone: the four numbers that matter, the step being ridden, and the steps after it. The rest of the desktop page (chart, totals, zones) waits for the summary.
+    -->
+    <!--  Sized for a short phone, 440 dp high; a taller one scales them up (PhoneRideView.Fit).  -->
+    <UserControl.Resources>
+        <x:Double x:Key="TileFontSize">
+            38
+        </x:Double>
+        <x:Double x:Key="TileLineHeight">
+            42
+        </x:Double>
+        <x:Double x:Key="StepFontSize">
+            17
+        </x:Double>
+        <x:Double x:Key="CountdownFontSize">
+            36
+        </x:Double>
+        <x:Double x:Key="RowFontSize">
+            14
+        </x:Double>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="TextBlock.tile">
+            <Setter Property="FontSize" Value="{DynamicResource TileFontSize}" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="FontFeatures" Value="+tnum" />
+            <Setter Property="LineHeight" Value="{DynamicResource TileLineHeight}" />
+        </Style>
+        <Style Selector="UniformGrid#Tiles &gt; StackPanel">
+            <Setter Property="Margin" Value="0,0,12,8" />
+        </Style>
+        <Style Selector="TextBlock.tileUnit">
+            <Setter Property="Foreground" Value="{DynamicResource MutedColor}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="VerticalAlignment" Value="Bottom" />
+            <Setter Property="Margin" Value="4,0,0,7" />
+        </Style>
+        <Style Selector="TextBlock.sub">
+            <Setter Property="Foreground" Value="{DynamicResource MutedColor}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontSize" Value="11" />
+        </Style>
+        <Style Selector="Border.rule">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource BorderColor}" />
+        </Style>
+        <Style Selector="Button.ride">
+            <Setter Property="Height" Value="48" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="Padding" Value="4,0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="15" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <Grid x:Name="Page"
+              Margin="12,8,12,10"
+              RowDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto,Auto">
+
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                <Border VerticalAlignment="Center"
+                        Background="{Binding StateBrush}"
+                        Classes="pill">
+                    <TextBlock FontSize="11"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource OnStatusBrush}"
+                               Text="{Binding State}" />
+                </Border>
+                <TextBlock Grid.Column="2"
+                           VerticalAlignment="Center"
+                           FontFeatures="+tnum"
+                           FontSize="17"
+                           FontWeight="SemiBold"
+                           Text="{Binding Elapsed}" />
+                <TextBlock Grid.Column="3"
+                           Margin="14,0,0,0"
+                           VerticalAlignment="Center"
+                           Classes="muted"
+                           FontFeatures="+tnum"
+                           FontSize="15"
+                           Text="{Binding Distance}" />
+            </Grid>
+
+            <!--  Two by two, or one row when wide (PhoneRideView.Fit).  -->
+            <UniformGrid x:Name="Tiles"
+                         Grid.Row="1"
+                         Margin="0,8,-12,-8"
+                         Columns="2">
+                <StackPanel>
+                    <TextBlock Classes="label"
+                               Text="{x:Static r:Strings.Ride_Power}" />
+                    <Viewbox HorizontalAlignment="Left"
+                             StretchDirection="DownOnly">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Classes="tile"
+                                       Foreground="{Binding PowerBrush}"
+                                       Text="{Binding Power}" />
+                            <TextBlock Classes="tileUnit"
+                                       Text="{x:Static r:Strings.Unit_Watts}" />
+                        </StackPanel>
+                    </Viewbox>
+                    <TextBlock Classes="sub"
+                               Text="{Binding PowerInstant}" />
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Classes="label"
+                               Text="{x:Static r:Strings.Ride_Target}" />
+                    <Viewbox HorizontalAlignment="Left"
+                             StretchDirection="DownOnly">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Classes="tile"
+                                       Text="{Binding Target}" />
+                            <TextBlock Classes="tileUnit"
+                                       Text="{x:Static r:Strings.Unit_Watts}" />
+                        </StackPanel>
+                    </Viewbox>
+                    <TextBlock Classes="sub"
+                               Text="{Binding TargetMode}" />
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Classes="label"
+                               Text="{x:Static r:Strings.Ride_Cadence}" />
+                    <Viewbox HorizontalAlignment="Left"
+                             StretchDirection="DownOnly">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Classes="tile"
+                                       Foreground="{Binding CadenceBrush}"
+                                       Text="{Binding Cadence}" />
+                            <TextBlock Classes="tileUnit"
+                                       Text="{x:Static r:Strings.Unit_Rpm}" />
+                        </StackPanel>
+                    </Viewbox>
+                    <TextBlock Classes="sub"
+                               Text="{Binding CadenceTarget}" />
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Classes="label"
+                               Text="{x:Static r:Strings.Ride_HeartRate}" />
+                    <Viewbox HorizontalAlignment="Left"
+                             StretchDirection="DownOnly">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Classes="tile"
+                                       Foreground="{Binding HeartRateBrush}"
+                                       Text="{Binding HeartRate}" />
+                            <TextBlock Classes="tileUnit"
+                                       Text="{x:Static r:Strings.Unit_Bpm}" />
+                        </StackPanel>
+                    </Viewbox>
+                    <TextBlock Classes="sub"
+                               Text="{Binding HeartRateZone}" />
+                </StackPanel>
+            </UniformGrid>
+
+            <Border Grid.Row="2"
+                    Margin="0,8"
+                    Classes="rule" />
+
+            <!--  The step being ridden, or on a route the road, or a free ride's time  -->
+            <Panel Grid.Row="3">
+                <Grid ColumnDefinitions="*,Auto"
+                      RowDefinitions="Auto,Auto,Auto">
+                    <TextBlock VerticalAlignment="Bottom"
+                               FontSize="{DynamicResource StepFontSize}"
+                               FontWeight="SemiBold"
+                               Text="{Binding StepLabel}"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.RowSpan="2"
+                               Grid.Column="1"
+                               Margin="12,0,0,0"
+                               VerticalAlignment="Center"
+                               FontFeatures="+tnum"
+                               FontSize="{DynamicResource CountdownFontSize}"
+                               FontWeight="Bold"
+                               Text="{Binding StepRemaining}" />
+                    <TextBlock Grid.Row="1"
+                               VerticalAlignment="Top"
+                               FontSize="13"
+                               Foreground="{DynamicResource InfoBrush}"
+                               Text="{Binding StepTarget}"
+                               TextTrimming="CharacterEllipsis" />
+                    <c:Bar Grid.Row="2"
+                           Grid.ColumnSpan="2"
+                           Height="6"
+                           Margin="0,6,0,0"
+                           Value="{Binding StepProgress}" />
+                </Grid>
+
+                <!--  The last 5 seconds of a step, and GO with the next: over the step it replaces.  -->
+                <Border Padding="12,6"
+                        Background="{DynamicResource PrimaryColor}"
+                        CornerRadius="10"
+                        IsVisible="{Binding CueVisible}">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <TextBlock Margin="0,0,14,0"
+                                   VerticalAlignment="Center"
+                                   FontFeatures="+tnum"
+                                   FontSize="36"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryForegroundColor}"
+                                   Text="{Binding CueCount}" />
+                        <StackPanel Grid.Column="1"
+                                    VerticalAlignment="Center">
+                            <TextBlock FontSize="16"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource PrimaryForegroundColor}"
+                                       Text="{Binding CueTitle}"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock FontSize="13"
+                                       Foreground="{DynamicResource PrimaryForegroundColor}"
+                                       Text="{Binding CueDetail}"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Panel>
+
+            <Border Grid.Row="4"
+                    Margin="0,8,0,6"
+                    Classes="rule" />
+
+            <!--  The steps after this one; without any, the gear and grade, and on a route the road ahead.  -->
+            <Grid Grid.Row="5"
+                  ClipToBounds="True"
+                  IsVisible="{Binding HasUpcoming}"
+                  RowDefinitions="Auto,*">
+                <Grid ColumnDefinitions="Auto,*">
+                    <TextBlock Classes="label"
+                               Text="{x:Static r:Strings.Ride_UpNext}" />
+                    <TextBlock Grid.Column="1"
+                               Margin="12,0,0,0"
+                               HorizontalAlignment="Right"
+                               Classes="sub"
+                               FontFeatures="+tnum"
+                               Text="{Binding WorkoutProgress}" />
+                </Grid>
+                <ItemsControl Grid.Row="1"
+                              Margin="0,4,0,0"
+                              Grid.IsSharedSizeScope="True"
+                              ItemsSource="{Binding Upcoming}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <c:WholeRows />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:StepRow">
+                            <Grid Margin="0,3">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto"
+                                                      SharedSizeGroup="Duration" />
+                                    <ColumnDefinition Width="Auto"
+                                                      SharedSizeGroup="Target" />
+                                </Grid.ColumnDefinitions>
+                                <Border Background="{Binding Swatch}"
+                                        CornerRadius="2" />
+                                <TextBlock Grid.Column="1"
+                                           Margin="8,0,0,0"
+                                           FontSize="{DynamicResource RowFontSize}"
+                                           Text="{Binding Label}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="2"
+                                           Margin="10,0,0,0"
+                                           HorizontalAlignment="Right"
+                                           FontFeatures="+tnum"
+                                           FontSize="{DynamicResource RowFontSize}"
+                                           Text="{Binding Duration}" />
+                                <TextBlock Grid.Column="3"
+                                           Margin="10,0,0,0"
+                                           Classes="muted"
+                                           FontSize="13"
+                                           Text="{Binding Target}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Grid>
+            <StackPanel Grid.Row="5"
+                        IsVisible="{Binding !HasUpcoming}"
+                        Spacing="6">
+                <Grid ColumnDefinitions="*,12,*">
+                    <StackPanel>
+                        <TextBlock Classes="label"
+                                   Text="{Binding GearLabel}" />
+                        <TextBlock FontFeatures="+tnum"
+                                   FontSize="24"
+                                   FontWeight="Bold"
+                                   Text="{Binding Gear}" />
+                        <TextBlock Classes="sub"
+                                   Text="{Binding GearDetail}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Classes="label"
+                                   Text="{x:Static r:Strings.Ride_Grade}" />
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock FontFeatures="+tnum"
+                                       FontSize="24"
+                                       FontWeight="Bold"
+                                       Foreground="{Binding GradeBrush}"
+                                       Text="{Binding Grade}" />
+                            <TextBlock Margin="3,0,0,4"
+                                       Classes="tileUnit"
+                                       Text="%" />
+                        </StackPanel>
+                        <TextBlock Classes="sub"
+                                   Text="{Binding GradeDetail}" />
+                    </StackPanel>
+                </Grid>
+                <TextBlock Classes="sub"
+                           Text="{Binding NextStep}"
+                           TextWrapping="Wrap" />
+                <TextBlock Classes="sub"
+                           Text="{Binding WorkoutProgress}"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+
+            <!--  A warning, such as a sensor that stopped sending  -->
+            <Border Grid.Row="6"
+                    Margin="0,6,0,0"
+                    Padding="10,4"
+                    Background="{DynamicResource MessageBrush}"
+                    CornerRadius="8"
+                    IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <TextBlock FontSize="13"
+                           Foreground="{DynamicResource WarnBrush}"
+                           Text="{Binding Message}"
+                           TextWrapping="Wrap" />
+            </Border>
+
+            <!--  The keyboard has the ride keys too (RideViewModel.HandleKey).  -->
+            <Grid Grid.Row="7"
+                  Margin="0,8,0,0"
+                  ColumnDefinitions="*,6,*,6,*,6,*,6,2*">
+                <Button AutomationProperties.Name="{x:Static r:Strings.Ride_Easier}"
+                        Classes="ride Outline"
+                        Command="{Binding ShiftDownCommand}"
+                        Content="{x:Static r:Strings.Ride_EasierShort}"
+                        FontSize="22"
+                        ToolTip.Tip="{x:Static r:Strings.Ride_EasierTip}" />
+                <Button Grid.Column="2"
+                        AutomationProperties.Name="{x:Static r:Strings.Ride_Harder}"
+                        Classes="ride Outline"
+                        Command="{Binding ShiftUpCommand}"
+                        Content="{x:Static r:Strings.Ride_HarderShort}"
+                        FontSize="22"
+                        ToolTip.Tip="{x:Static r:Strings.Ride_HarderTip}" />
+                <Button Grid.Column="4"
+                        AutomationProperties.Name="{Binding PauseButton}"
+                        Classes="ride Outline"
+                        Command="{Binding PauseCommand}"
+                        ToolTip.Tip="{x:Static r:Strings.Ride_PauseTip}">
+                    <Panel>
+                        <icons:FluentIcon IsVisible="{Binding !IsPaused}"
+                                          Size="Size24"
+                                          Symbol="Pause" />
+                        <icons:FluentIcon IsVisible="{Binding IsPaused}"
+                                          Size="Size24"
+                                          Symbol="Play" />
+                    </Panel>
+                </Button>
+                <Button Grid.Column="6"
+                        AutomationProperties.Name="{x:Static r:Strings.Ride_More}"
+                        Classes="ride Outline"
+                        ToolTip.Tip="{x:Static r:Strings.Ride_More}">
+                    <icons:FluentIcon Size="Size24"
+                                      Symbol="MoreHorizontal" />
+                    <Button.Flyout>
+                        <MenuFlyout Placement="TopEdgeAlignedRight">
+                            <MenuItem Command="{Binding GradeDownCommand}"
+                                      Header="{x:Static r:Strings.Ride_GradeDown}" />
+                            <MenuItem Command="{Binding GradeUpCommand}"
+                                      Header="{x:Static r:Strings.Ride_GradeUp}" />
+                            <MenuItem Command="{Binding ToggleErgCommand}"
+                                      Header="{Binding ErgButton}" />
+                            <MenuItem Command="{Binding SkipCommand}"
+                                      Header="{x:Static r:Strings.Ride_Skip}" />
+                            <MenuItem Command="{Binding LapCommand}"
+                                      Header="{x:Static r:Strings.Common_Lap}" />
+                            <MenuItem Command="{Binding EndRampCommand}"
+                                      Header="{x:Static r:Strings.Ride_EndRamp}"
+                                      IsVisible="{Binding IsRampTest}" />
+                            <Separator />
+                            <MenuItem Command="{Binding $parent[v:MainView].((vm:MainWindowViewModel)DataContext).ShowHelpCommand}"
+                                      Header="{x:Static r:Strings.Common_HelpTip}" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+                <Button Grid.Column="8"
+                        Classes="ride Primary"
+                        Command="{Binding FinishCommand}"
+                        Content="{Binding FinishButton}"
+                        ToolTip.Tip="{x:Static r:Strings.Ride_FinishTip}" />
+            </Grid>
+        </Grid>
+
+        <!--  3, 2, 1, GO before the ride starts. Nothing is recorded until it ends.  -->
+        <Border Background="{DynamicResource BackdropBrush}"
+                IsVisible="{Binding IsCountingDown}">
+            <Border Margin="16"
+                    Padding="24,20"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Classes="card"
+                    CornerRadius="20">
+                <StackPanel Spacing="14">
+                    <TextBlock HorizontalAlignment="Center"
+                               Classes="label"
+                               Text="{x:Static r:Strings.Ride_GetReady}" />
+                    <TextBlock HorizontalAlignment="Center"
+                               Classes="h2"
+                               Text="{Binding Title}"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap" />
+                    <Grid Width="120"
+                          Height="120"
+                          HorizontalAlignment="Center">
+                        <Ellipse Fill="{DynamicResource PrimaryColor}" />
+                        <TextBlock HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   FontFeatures="+tnum"
+                                   FontSize="60"
+                                   FontWeight="Bold"
+                                   Foreground="{DynamicResource PrimaryForegroundColor}"
+                                   Text="{Binding Countdown}" />
+                    </Grid>
+                    <TextBlock HorizontalAlignment="Center"
+                               Classes="muted"
+                               FontSize="14"
+                               Text="{Binding CountdownDetail}"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap" />
+                    <Button HorizontalAlignment="Center"
+                            Classes="Outline"
+                            Command="{Binding CancelStartCommand}"
+                            Content="{x:Static r:Strings.Common_Cancel}" />
+                </StackPanel>
+            </Border>
+        </Border>
+    </Panel>
+</UserControl>

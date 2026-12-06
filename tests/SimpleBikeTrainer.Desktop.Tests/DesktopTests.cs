@@ -1,4 +1,5 @@
 using Avalonia.Headless;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Avalonia;
@@ -802,6 +803,133 @@ public sealed class DesktopTests(HeadlessSession headless) : IDisposable
 
         // The stats make the room, so the buttons stay on screen.
         Assert.True(controls.Bottom <= height, $"controls {controls} below the screen ({height})");
+    }
+
+    /// <summary>A short phone: 1080 × 1240 pixels at 420 dpi, less Android's status and navigation bars.</summary>
+    [Fact]
+    public async Task APhoneGetsThePhoneLayouts()
+    {
+        var result = await headless.Session.Dispatch(async () =>
+        {
+            var (config, main) = await ConnectedAsync();
+            main.Devices.OpenScanner = _ => Task.FromResult<IDeviceScanner>(new FakeScanner());
+            var today = DateOnly.FromDateTime(DateTime.Today);
+            main.Home.AddPlanned(
+            [
+                Planned(1, today, "Sweet spot 3x12", "- Warmup 10m 55-65% 80rpm\n\nSweet spot 3x\n- Sweet spot 12m 88-93%\n- Recover 4m 55-65% 80rpm\n\n- Cooldown 5m 55-65% 80rpm"),
+                Planned(2, today.AddDays(2), "Long ride 180 min, 2x15 tempo", "- Warmup 10m 55-65% 80rpm\n- Endurance 125m 65-75% 80rpm\n\n2x\n- Tempo 15m 76-87%\n- Endurance 5m 65-75% 80rpm\n\n- Cooldown 5m 55-65% 80rpm"),
+            ]);
+            main.Home.AddBuiltIns();
+            main.Home.Selected = main.Home.Cards[0];
+
+            var view = new MainView { DataContext = main };
+            var window = new Avalonia.Controls.Window { Content = view, Width = 411, Height = 440 };
+            window.Show();
+            await Settle(window);
+            var phone = view.IsPhone;
+            var home = window.GetVisualDescendants().OfType<Views.Phone.PhoneHomeView>().Any();
+            await ShootBoth(window, "phone-1-home");
+
+            var workout = WorkoutTextParser.Parse("- Warmup 2m 55-65% 80rpm\n\nSweet spot 3x\n- Sweet spot 2m 88-93%\n- Recover 1m 55-65% 80rpm\n\n- Cooldown 2m ramp 65-45%", "Sweet spot 3x12");
+            var ride = StartRide(main, config, workout);
+            await Until(() => Seconds(ride.Moving) >= 150, TimeSpan.FromSeconds(30));
+            await Settle(window);
+            await ShootBoth(window, "phone-2-ride");
+            var upcoming = ride.Upcoming.Select(s => s.Label).ToList();
+            var finish = window.GetVisualDescendants().OfType<Avalonia.Controls.Button>()
+                .Single(b => b.Command == ride.FinishCommand);
+            var finishBottom = Span(finish, window).Bottom;
+
+            // The same page in the tightest phone, 360 dp wide.
+            window.Width = 360;
+            window.Height = 400;
+            await Settle(window);
+            var tightBottom = Span(finish, window).Bottom;
+            Shoot(window, "phone-2-ride-small.png");
+
+            // A typical phone, upright and on its side.
+            window.Width = 412;
+            window.Height = 870;
+            await Settle(window);
+            Shoot(window, "phone-2-ride-tall.png");
+            window.Width = 870;
+            window.Height = 380;
+            await Settle(window);
+            Shoot(window, "phone-2-ride-landscape.png");
+            var landscape = (view.IsPhone, Span(finish, window).Bottom);
+            window.Width = 411;
+            window.Height = 440;
+
+            await Until(() => ride.State == Strings.Ride_WorkoutDone, TimeSpan.FromSeconds(30));
+            ride.FinishCommand.Execute(null);
+            ride.FinishCommand.Execute(null);
+            await Until(() => main.Current is SummaryViewModel, TimeSpan.FromSeconds(10));
+            await Settle(window);
+            await ShootBoth(window, "phone-3-summary");
+
+            main.ShowDevices(main.Home);
+            await Settle(window);
+            await ShootBoth(window, "phone-4-devices");
+            ((DevicesViewModel)main.Current).CancelCommand.Execute(null);
+
+            main.ShowSettings();
+            await Settle(window);
+            await ShootBoth(window, "phone-5-settings");
+            ((SettingsViewModel)main.Current).CancelCommand.Execute(null);
+
+            main.ShowHistory();
+            await Until(() => !((HistoryViewModel)main.Current).IsLoading, TimeSpan.FromSeconds(10));
+            await Settle(window);
+            await ShootBoth(window, "phone-6-history");
+
+            main.ShowHelpCommand.Execute(null);
+            await Settle(window);
+            Shoot(window, "phone-7-help.png");
+            var phoneHelp = (view.HelpCard.Padding, TermWidths(window));
+            main.IsHelpOpen = false;
+
+            // Wide again, as a tablet: the desktop layouts come back.
+            window.Width = 1316;
+            window.Height = 760;
+            await Settle(window);
+            var desktop = !view.IsPhone && window.GetVisualDescendants().OfType<HistoryView>().Any();
+            main.ShowHelpCommand.Execute(null);
+            await Settle(window);
+            var wideHelp = (view.HelpCard.Padding, TermWidths(window));
+
+            await main.DisposeAsync();
+            window.Close();
+            return (phone, home, upcoming, finishBottom, tightBottom, landscape, desktop, phoneHelp, wideHelp);
+        }, TestContext.Current.CancellationToken);
+
+        Assert.True(result.phone);
+        Assert.True(result.home);
+        Assert.Equal(["Recover 1/3", "Sweet spot 2/3", "Recover 2/3", "Sweet spot 3/3", "Recover 3/3", "Cooldown"], result.upcoming);
+        Assert.True(result.finishBottom <= 440, $"Finish ends at {result.finishBottom}, below the screen");
+        Assert.True(result.tightBottom <= 400, $"Finish ends at {result.tightBottom}, below the small screen");
+        Assert.True(result.landscape.IsPhone);
+        Assert.True(result.landscape.Bottom <= 380, $"Finish ends at {result.landscape.Bottom}, below the screen on its side");
+        Assert.True(result.desktop);
+
+        Assert.Equal(new Thickness(14, 12), result.phoneHelp.Padding);
+        Assert.Equal([110.0], result.phoneHelp.Item2);
+        Assert.Equal(new Thickness(28, 24), result.wideHelp.Padding);
+        Assert.Equal([130.0, 165.0], result.wideHelp.Item2);
+    }
+
+    private static double[] TermWidths(Avalonia.Controls.Window window) =>
+        [.. window.GetVisualDescendants().OfType<HelpView>().Single().GetLogicalDescendants().OfType<Avalonia.Controls.Grid>()
+            .Where(g => g.Classes.Contains("term")).Select(g => g.ColumnDefinitions[0].Width.Value).Distinct().Order()];
+
+    /// <summary>Lets a size or page change lay out before it is measured or shot.</summary>
+    private static async Task Settle(Avalonia.Controls.Window window)
+    {
+        for (var i = 0; i < 5; i++)
+        {
+            Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+            await Task.Delay(10);
+        }
     }
 
     private static (double Top, double Bottom) Span(Avalonia.Controls.Control control, Avalonia.Visual window)

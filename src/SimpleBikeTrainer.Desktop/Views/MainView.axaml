@@ -6,18 +6,41 @@
              xmlns:v="using:SimpleBikeTrainer.Desktop.Views"
              xmlns:vm="using:SimpleBikeTrainer.Desktop.ViewModels"
              x:DataType="vm:MainWindowViewModel">
-    <!--  Smaller than the pages are laid out for, such as a tablet in portrait, everything is scaled down to fit.  -->
+    <UserControl.Styles>
+        <Style Selector="Border.card#HelpCard">
+            <Setter Property="Margin" Value="32" />
+            <Setter Property="Padding" Value="28,24" />
+        </Style>
+        <Style Selector="v|MainView.phone Border.card#HelpCard">
+            <Setter Property="Margin" Value="8" />
+            <Setter Property="Padding" Value="14,12" />
+        </Style>
+        <Style Selector="v|MainView.phone :is(Panel).page">
+            <Setter Property="Margin" Value="12" />
+        </Style>
+        <Style Selector="v|MainView.phone :is(Panel).page Path.bike">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="v|MainView.phone Border#HelpCard TextBlock.h1">
+            <Setter Property="FontSize" Value="20" />
+        </Style>
+        <Style Selector="v|MainView.phone :is(Panel).page TextBlock.h1">
+            <Setter Property="FontSize" Value="20" />
+        </Style>
+    </UserControl.Styles>
+
+    <!--  Scaled down to fit a screen smaller than the pages' layout; a phone gets its own layouts (MainView.FitTo).  -->
     <LayoutTransformControl x:Name="Fit">
         <Grid>
-            <ContentControl Content="{Binding Current}" />
+            <ContentControl x:Name="Page"
+                            Content="{Binding Current}" />
 
             <!--  Help, over whichever page is showing. Escape, Close, or a click outside closes it.  -->
             <Border x:Name="HelpBackdrop"
                     Background="{DynamicResource BackdropBrush}"
                     IsVisible="{Binding IsHelpOpen}">
-                <Border MaxWidth="1240"
-                        Margin="32"
-                        Padding="28,24"
+                <Border x:Name="HelpCard"
+                        MaxWidth="1240"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         Classes="card">

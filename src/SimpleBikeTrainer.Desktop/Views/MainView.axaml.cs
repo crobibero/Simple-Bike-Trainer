@@ -15,6 +15,16 @@ public partial class MainView : UserControl
     /// <summary>The smallest size the pages are laid out for, the desktop window's minimum.</summary>
     internal static readonly Size LayoutSize = new(1100, 720);
 
+    /// <summary>Narrower than this, such as a phone, the pages switch to their phone layouts instead of scaling down.</summary>
+    internal const double PhoneWidth = 600;
+
+    /// <summary>Shorter than this, such as a phone on its side, the pages switch to their phone layouts too.</summary>
+    internal const double PhoneHeight = 500;
+
+    private static readonly ViewLocator PhoneViews = new() { Phone = true };
+
+    public bool IsPhone => Classes.Contains("phone");
+
     private IInsetsManager? _insets;
     private TopLevel? _topLevel;
 
@@ -99,7 +109,16 @@ public partial class MainView : UserControl
     private void FitTo(Size size)
     {
         var available = size.Deflate(Padding);
-        var scale = Math.Min(1, Math.Min(available.Width / LayoutSize.Width, available.Height / LayoutSize.Height));
+        var phone = available.Width > 0 && available.Height > 0 && (available.Width < PhoneWidth || available.Height < PhoneHeight);
+        if (phone != IsPhone)
+        {
+            Classes.Set("phone", phone);
+
+            // A new template rebuilds the page on screen, a ride included.
+            Page.ContentTemplate = phone ? PhoneViews : null;
+        }
+
+        var scale = phone ? 1 : Math.Min(1, Math.Min(available.Width / LayoutSize.Width, available.Height / LayoutSize.Height));
         Fit.LayoutTransform = scale is > 0 and < 1 ? new ScaleTransform(scale, scale) : null;
     }
 

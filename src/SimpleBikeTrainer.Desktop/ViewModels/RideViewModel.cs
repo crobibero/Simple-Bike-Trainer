@@ -120,6 +120,15 @@ public sealed partial class RideViewModel : ViewModelBase
 
     public ObservableCollection<StatRow> LapStats { get; } = [];
 
+    /// <summary>The workout's steps after the one being ridden, next first, for the phone's ride page.</summary>
+    public ObservableCollection<StepRow> Upcoming { get; } = [];
+
+    /// <summary>The step index <see cref="Upcoming"/> lists from; -1 for none.</summary>
+    private int _upcomingAfter = -1;
+
+    /// <summary>The most steps <see cref="Upcoming"/> lists; a ramp test has dozens.</summary>
+    private const int UpcomingCount = 12;
+
     [ObservableProperty] public partial int ChartVersion { get; set; }
 
     [ObservableProperty] public partial double Position { get; set; }
@@ -187,6 +196,11 @@ public sealed partial class RideViewModel : ViewModelBase
     [ObservableProperty] public partial string ErgButton { get; set; } = Strings.Ride_ErgOff;
 
     [ObservableProperty] public partial string PauseButton { get; set; } = Strings.Ride_Pause;
+
+    /// <summary>Paused by the rider; an auto-pause does not count.</summary>
+    [ObservableProperty] public partial bool IsPaused { get; set; }
+
+    [ObservableProperty] public partial bool HasUpcoming { get; set; }
 
     [ObservableProperty] public partial string FinishButton { get; set; } = Strings.Ride_Finish;
 
@@ -530,6 +544,7 @@ public sealed partial class RideViewModel : ViewModelBase
 
         ErgButton = s.ErgEnabled ? Strings.Ride_ErgOff : Strings.Ride_ErgOn;
         PauseButton = s.State == RideState.Paused ? Strings.Ride_Resume : Strings.Ride_Pause;
+        IsPaused = s.State == RideState.Paused;
 
         if (Workout.Course is { } course)
         {
@@ -555,6 +570,7 @@ public sealed partial class RideViewModel : ViewModelBase
         }
 
         Message = s.Message;
+        UpdateUpcoming(s);
         UpdateCue(s);
         UpdateChart(s, f.Seconds);
         UpdateStats(f);
@@ -594,6 +610,27 @@ public sealed partial class RideViewModel : ViewModelBase
         }
 
         WorkoutProgress = Loc.Format(Strings.Ride_RouteProgress, Units.FormatDistance(Math.Min(done, course.DistanceMeters), "0.0"), Units.FormatDistance(course.DistanceMeters, "0.0"), Units.FormatElevation(climbed), Units.FormatElevation(course.ElevationGain));
+    }
+
+    private void UpdateUpcoming(RideSnapshot s)
+    {
+        var after = IsRoute || s.WorkoutComplete || s.Step is not { DurationSeconds: < int.MaxValue } ? -1 : s.StepIndex;
+        if (after == _upcomingAfter)
+        {
+            return;
+        }
+
+        _upcomingAfter = after;
+        Upcoming.Clear();
+        if (after >= 0)
+        {
+            foreach (var step in Workout.Steps.Skip(after + 1).Where(st => st.DurationSeconds < int.MaxValue).Take(UpcomingCount))
+            {
+                Upcoming.Add(new StepRow(step.Label, Format.Clock(step.DurationSeconds), Format.Target(step), StepRow.SwatchOf(step, Ftp)));
+            }
+        }
+
+        HasUpcoming = Upcoming.Count > 0;
     }
 
     /// <summary>

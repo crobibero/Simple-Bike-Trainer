@@ -22,7 +22,14 @@ public enum CardKind
     Route,
 }
 
-public sealed record StepRow(string Label, string Duration, string Target, Avalonia.Media.IBrush Swatch);
+public sealed record StepRow(string Label, string Duration, string Target, Avalonia.Media.IBrush Swatch)
+{
+    /// <summary>The power zone color of the step's middle, or gray for a step without a power target.</summary>
+    public static Avalonia.Media.IBrush SwatchOf(WorkoutStep step, int ftp) =>
+        new Avalonia.Media.SolidColorBrush(step.Power is { } power
+            ? WorkoutChart.ZoneColor(power.WattsAt(0.5, ftp) / (double)Math.Max(1, ftp))
+            : Avalonia.Media.Color.Parse("#555"));
+}
 
 /// <summary>One choice on the home page: a planned ride, free ride, the ramp test, a workout file, or a generated route.</summary>
 public sealed partial class WorkoutCard : ObservableObject
@@ -478,7 +485,6 @@ public sealed partial class HomeViewModel : ViewModelBase, IRecipient<PropertyCh
             target += $"  ·  {c}";
         }
 
-        var color = step.Power is { } pw ? Controls.WorkoutChart.ZoneColor(pw.WattsAt(0.5, ftp) / (double)ftp) : Avalonia.Media.Color.Parse("#555");
-        return new StepRow(step.Label, minutes, target, new Avalonia.Media.SolidColorBrush(color));
+        return new StepRow(step.Label, minutes, target, StepRow.SwatchOf(step, ftp));
     }
 }

@@ -1,0 +1,125 @@
+﻿<UserControl x:Class="SimpleBikeTrainer.Desktop.Views.Phone.PhoneWorkoutCard"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:SimpleBikeTrainer.Desktop.Controls"
+             xmlns:p="using:SimpleBikeTrainer.Desktop.Views.Phone"
+             xmlns:r="using:SimpleBikeTrainer.Desktop.Resources"
+             xmlns:vm="using:SimpleBikeTrainer.Desktop.ViewModels"
+             x:DataType="vm:WorkoutCard">
+    <!--  A ride on the phone's home page. The chosen one opens to show its steps, or the route's settings.  -->
+    <Border Padding="12"
+            Classes="card">
+        <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Classes="h2"
+                           FontSize="16"
+                           Text="{Binding Title}"
+                           TextTrimming="CharacterEllipsis" />
+                <Border Grid.Column="1"
+                        Margin="8,0,0,0"
+                        VerticalAlignment="Center"
+                        Background="{DynamicResource PrimaryColor}"
+                        Classes="pill"
+                        IsVisible="{Binding IsToday}">
+                    <TextBlock FontSize="10"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource PrimaryForegroundColor}"
+                               Text="{x:Static r:Strings.Common_TodayBadge}" />
+                </Border>
+            </Grid>
+            <TextBlock Classes="muted"
+                       FontSize="12"
+                       Text="{Binding Subtitle}"
+                       TextTrimming="CharacterEllipsis" />
+            <c:WorkoutChart Height="32"
+                            Compact="True"
+                            Ftp="{Binding $parent[p:PhoneHomeView].((vm:HomeViewModel)DataContext).Ftp, FallbackValue=200}"
+                            IsVisible="{Binding HasProfile}"
+                            Workout="{Binding Workout}" />
+
+            <StackPanel Margin="0,4,0,0"
+                        IsVisible="{Binding $parent[ListBoxItem].IsSelected, FallbackValue=False}"
+                        Spacing="8">
+                <ItemsControl Grid.IsSharedSizeScope="True"
+                              IsVisible="{Binding !IsRoute}"
+                              ItemsSource="{Binding Steps}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:StepRow">
+                            <Grid Margin="0,2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="4" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto"
+                                                      SharedSizeGroup="Duration" />
+                                    <ColumnDefinition Width="Auto"
+                                                      SharedSizeGroup="Target" />
+                                </Grid.ColumnDefinitions>
+                                <Border Background="{Binding Swatch}"
+                                        CornerRadius="2" />
+                                <TextBlock Grid.Column="1"
+                                           Margin="8,0,0,0"
+                                           FontSize="13"
+                                           Text="{Binding Label}"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="2"
+                                           Margin="8,0,0,0"
+                                           Classes="muted"
+                                           FontSize="13"
+                                           Text="{Binding Duration}" />
+                                <TextBlock Grid.Column="3"
+                                           Margin="8,0,0,0"
+                                           Classes="muted"
+                                           FontSize="13"
+                                           Text="{Binding Target}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="muted"
+                           FontSize="12"
+                           IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                           Text="{Binding Description}"
+                           TextWrapping="Wrap" />
+
+                <!--  The route generator, in place of the step list.  -->
+                <StackPanel x:DataType="vm:HomeViewModel"
+                            DataContext="{Binding $parent[p:PhoneHomeView].DataContext}"
+                            IsVisible="{Binding $parent[p:PhoneWorkoutCard].((vm:WorkoutCard)DataContext).IsRoute, FallbackValue=False}"
+                            Spacing="8">
+                    <Grid ColumnDefinitions="*,8,*">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="muted"
+                                       FontSize="12"
+                                       Text="{Binding DistanceLabel}" />
+                            <NumericUpDown FormatString="0.#"
+                                           Increment="5"
+                                           Maximum="200"
+                                           Minimum="2"
+                                           Value="{Binding RouteDistance}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2"
+                                    Spacing="4">
+                            <TextBlock Classes="muted"
+                                       FontSize="12"
+                                       Text="{Binding ClimbLabel}" />
+                            <NumericUpDown FormatString="0"
+                                           Increment="100"
+                                           Maximum="10000"
+                                           Minimum="0"
+                                           Value="{Binding RouteClimb}" />
+                        </StackPanel>
+                    </Grid>
+                    <Button HorizontalAlignment="Left"
+                            Classes="Outline"
+                            Command="{Binding NewRouteCommand}"
+                            Content="{x:Static r:Strings.Home_NewRoute}"
+                            ToolTip.Tip="{x:Static r:Strings.Home_NewRouteTip}" />
+                    <TextBlock Classes="muted"
+                               FontSize="12"
+                               Text="{Binding RouteStats}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,300 @@
+﻿<UserControl x:Class="SimpleBikeTrainer.Desktop.Views.Phone.PhoneDevicesView"
+             xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="using:SimpleBikeTrainer.Desktop.Controls"
+             xmlns:r="using:SimpleBikeTrainer.Desktop.Resources"
+             xmlns:s="using:SimpleBikeTrainer.Desktop.Services"
+             xmlns:shadui="clr-namespace:ShadUI;assembly=ShadUI"
+             xmlns:vm="using:SimpleBikeTrainer.Desktop.ViewModels"
+             x:DataType="vm:DevicesViewModel">
+    <!--  One column: paired devices, what the scan finds, then readings.  -->
+    <UserControl.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Padding" Value="12" />
+        </Style>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontSize" Value="16" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel Margin="12,8,12,10">
+        <Grid Margin="0,0,0,8"
+              ColumnDefinitions="*,Auto"
+              DockPanel.Dock="Top">
+            <TextBlock VerticalAlignment="Center"
+                       Classes="h2"
+                       Text="{x:Static r:Strings.Devices_Title}" />
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                <Button Classes="Outline"
+                        Command="{Binding CancelCommand}"
+                        Content="{x:Static r:Strings.Common_Cancel}" />
+                <Button Classes="Primary"
+                        Command="{Binding SaveCommand}"
+                        Content="{x:Static r:Strings.Common_Save}" />
+            </StackPanel>
+        </Grid>
+
+        <Grid Margin="0,0,0,8"
+              ColumnDefinitions="Auto,*"
+              DockPanel.Dock="Top">
+            <shadui:Loading Width="16"
+                            Height="16"
+                            Margin="0,0,8,0"
+                            IsVisible="{Binding Devices.IsConnecting}" />
+            <TextBlock Grid.Column="1"
+                       VerticalAlignment="Center"
+                       FontSize="13"
+                       Text="{Binding Devices.Status}"
+                       TextWrapping="Wrap" />
+        </Grid>
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="section"
+                           Text="{x:Static r:Strings.Devices_PairedSection}" />
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <TextBlock IsVisible="{Binding !HasPaired}"
+                                   Text="{x:Static r:Strings.Devices_NonePaired}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Classes="muted"
+                                   FontSize="12"
+                                   IsVisible="{Binding HasPaired}"
+                                   Text="{x:Static r:Strings.Devices_PairedHint}"
+                                   TextWrapping="Wrap" />
+
+                        <ItemsControl ItemsSource="{Binding Paired}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PairedDeviceRow">
+                                    <StackPanel Margin="0,4,0,8"
+                                                Spacing="6">
+                                        <StackPanel Orientation="Horizontal"
+                                                    Spacing="8">
+                                            <Panel VerticalAlignment="Center">
+                                                <Ellipse Width="10"
+                                                         Height="10"
+                                                         Fill="{DynamicResource GoodBrush}"
+                                                         IsVisible="{Binding IsLinked}" />
+                                                <Ellipse Width="10"
+                                                         Height="10"
+                                                         Fill="{DynamicResource BadBrush}"
+                                                         IsVisible="{Binding IsTrying}" />
+                                                <Ellipse Width="10"
+                                                         Height="10"
+                                                         IsVisible="{Binding !IsConnected}"
+                                                         Stroke="{DynamicResource MutedColor}"
+                                                         StrokeThickness="1.5" />
+                                            </Panel>
+                                            <TextBlock FontSize="13"
+                                                       FontWeight="SemiBold"
+                                                       Text="{Binding Kind}" />
+                                            <TextBlock Classes="muted"
+                                                       FontSize="12"
+                                                       Text="{Binding Id.TransportLabel}" />
+                                            <TextBlock Classes="muted"
+                                                       FontSize="12"
+                                                       IsVisible="{Binding IsConnected}"
+                                                       Text="{Binding Live.Detail, FallbackValue=''}" />
+                                            <TextBlock Classes="muted"
+                                                       FontSize="12"
+                                                       IsVisible="{Binding !IsConnected}"
+                                                       Text="{x:Static r:Strings.Devices_NotConnectedRow}" />
+                                        </StackPanel>
+                                        <TextBox PlaceholderText="{Binding AdvertisedName}"
+                                                 Text="{Binding Name}" />
+                                        <WrapPanel ItemSpacing="8"
+                                                   LineSpacing="8">
+                                            <Button Classes="Outline"
+                                                    Command="{Binding $parent[UserControl].((vm:DevicesViewModel)DataContext).ConnectDeviceCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="{x:Static r:Strings.Devices_ConnectOne}"
+                                                    IsEnabled="{Binding !$parent[UserControl].((vm:DevicesViewModel)DataContext).Devices.IsConnecting}"
+                                                    IsVisible="{Binding CanConnect}" />
+                                            <shadui:Loading Width="20"
+                                                            Height="20"
+                                                            IsVisible="{Binding IsConnecting}" />
+                                            <Button Classes="Outline"
+                                                    Command="{Binding $parent[UserControl].((vm:DevicesViewModel)DataContext).DisconnectDeviceCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="{x:Static r:Strings.Devices_Disconnect}"
+                                                    IsEnabled="{Binding !$parent[UserControl].((vm:DevicesViewModel)DataContext).Devices.IsConnecting}"
+                                                    IsVisible="{Binding IsConnected}" />
+                                            <Button Classes.Destructive="{Binding ConfirmForget}"
+                                                    Classes.Outline="{Binding !ConfirmForget}"
+                                                    Command="{Binding $parent[UserControl].((vm:DevicesViewModel)DataContext).ForgetDeviceCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="{Binding ForgetLabel}" />
+                                            <Button Classes="Outline"
+                                                    Command="{Binding $parent[UserControl].((vm:DevicesViewModel)DataContext).KeepDeviceCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="{x:Static r:Strings.Common_Cancel}"
+                                                    IsVisible="{Binding ConfirmForget}" />
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <WrapPanel ItemSpacing="8"
+                                   LineSpacing="8">
+                            <Button Classes="Outline"
+                                    Command="{Binding ConnectAllCommand}"
+                                    Content="{x:Static r:Strings.Devices_ConnectAll}"
+                                    IsVisible="{Binding CanConnectAll}" />
+                            <Button Classes="Outline"
+                                    Command="{Binding CancelConnectCommand}"
+                                    Content="{x:Static r:Strings.Common_Cancel}"
+                                    IsVisible="{Binding Devices.IsConnecting}" />
+                            <Button Classes="Outline"
+                                    Command="{Binding DisconnectCommand}"
+                                    Content="{x:Static r:Strings.Devices_DisconnectAll}"
+                                    IsVisible="{Binding Devices.CanDisconnect}" />
+                            <Button Classes="Outline"
+                                    Command="{Binding CalibrateCommand}"
+                                    IsVisible="{Binding Devices.IsConnected}"
+                                    ToolTip.Tip="{x:Static r:Strings.Devices_CalibrateTip}">
+                                <c:IconLabel Symbol="Options"
+                                             Text="{x:Static r:Strings.Devices_Calibrate}" />
+                            </Button>
+                            <Button Classes.Destructive="{Binding ConfirmForgetAll}"
+                                    Classes.Outline="{Binding !ConfirmForgetAll}"
+                                    Command="{Binding ForgetAllCommand}"
+                                    Content="{Binding ForgetAllLabel}"
+                                    IsVisible="{Binding HasPaired}" />
+                            <Button Classes="Outline"
+                                    Command="{Binding KeepAllCommand}"
+                                    Content="{x:Static r:Strings.Common_Cancel}"
+                                    IsVisible="{Binding ConfirmForgetAll}" />
+                        </WrapPanel>
+
+                        <CheckBox Content="{x:Static r:Strings.Devices_Simulate}"
+                                  IsChecked="{Binding Devices.Simulate}"
+                                  IsEnabled="{Binding !Devices.IsConnecting}"
+                                  IsVisible="{Binding Devices.CanSimulate}" />
+                    </StackPanel>
+                </Border>
+
+                <Grid Margin="0,6,0,0"
+                      ColumnDefinitions="*,Auto">
+                    <TextBlock VerticalAlignment="Center"
+                               Classes="section"
+                               Text="{x:Static r:Strings.Devices_NearbySection}" />
+                    <Button Grid.Column="1"
+                            Classes="Outline"
+                            Command="{Binding ScanCommand}"
+                            Content="{Binding ScanLabel}"
+                            IsEnabled="{Binding !Devices.IsConnecting}" />
+                </Grid>
+                <Border Classes="card">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="muted"
+                                   FontSize="12"
+                                   IsVisible="{Binding Devices.IsScanning}"
+                                   Text="{x:Static r:Strings.Devices_ScanningNote}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Classes="muted"
+                                   FontSize="12"
+                                   IsVisible="{Binding !Devices.IsScanning}"
+                                   Text="{x:Static r:Strings.Devices_NotScanningNote}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Margin="0,6"
+                                   HorizontalAlignment="Center"
+                                   Classes="muted"
+                                   IsVisible="{Binding !Devices.Candidates.Count}"
+                                   Text="{x:Static r:Strings.Devices_NothingFound}" />
+                        <ItemsControl ItemsSource="{Binding Devices.Candidates}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="s:CandidateRow">
+                                    <Grid Margin="0,4"
+                                          ColumnDefinitions="*,Auto"
+                                          RowDefinitions="Auto,Auto">
+                                        <TextBlock FontWeight="SemiBold"
+                                                   Text="{Binding Name}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <Panel Grid.RowSpan="2"
+                                               Grid.Column="1"
+                                               Margin="8,0,0,0"
+                                               VerticalAlignment="Center">
+                                            <Button MinWidth="72"
+                                                    Classes="Outline"
+                                                    Command="{Binding $parent[UserControl].((vm:DevicesViewModel)DataContext).PairCommand}"
+                                                    CommandParameter="{Binding}"
+                                                    Content="{Binding PairLabel}"
+                                                    IsEnabled="{Binding !$parent[UserControl].((vm:DevicesViewModel)DataContext).Devices.IsConnecting}"
+                                                    IsVisible="{Binding !IsPairing}" />
+                                            <shadui:Loading Width="20"
+                                                            Height="20"
+                                                            IsVisible="{Binding IsPairing}" />
+                                        </Panel>
+                                        <!--  A trainer can show up over Bluetooth and Wi-Fi, or Bluetooth and ANT+: this tells them apart.  -->
+                                        <StackPanel Grid.Row="1"
+                                                    Orientation="Horizontal"
+                                                    Spacing="8">
+                                            <TextBlock Classes="muted"
+                                                       FontSize="12"
+                                                       Text="{Binding KindLabel}" />
+                                            <TextBlock FontSize="12"
+                                                       FontWeight="SemiBold"
+                                                       Text="{Binding Id.TransportLabel}" />
+                                            <TextBlock Classes="muted"
+                                                       FontSize="12"
+                                                       Text="{Binding Signal}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="muted"
+                                   FontSize="12"
+                                   Text="{x:Static r:Strings.Devices_NearbyHint}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Margin="0,6,0,0"
+                           Classes="section"
+                           Text="{x:Static r:Strings.Devices_SourcesSection}" />
+                <Border Classes="card">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="muted"
+                                   FontSize="12"
+                                   Text="{x:Static r:Strings.Devices_SourcesNote}"
+                                   TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Metrics}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:MetricChoice">
+                                    <Grid Margin="0,3"
+                                          ColumnDefinitions="90,*"
+                                          RowDefinitions="Auto,Auto">
+                                        <TextBlock VerticalAlignment="Center"
+                                                   Text="{Binding Label}" />
+                                        <ComboBox Grid.Column="1"
+                                                  HorizontalAlignment="Stretch"
+                                                  AutomationProperties.Name="{Binding Label}"
+                                                  ItemsSource="{Binding Options}"
+                                                  SelectedItem="{Binding Selected}">
+                                            <ComboBox.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:SourceOption">
+                                                    <TextBlock Text="{Binding Label}" />
+                                                </DataTemplate>
+                                            </ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                        <TextBlock Grid.Row="1"
+                                                   Grid.Column="1"
+                                                   Margin="2,2,0,0"
+                                                   Classes="muted"
+                                                   FontSize="12"
+                                                   Text="{Binding Now}"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

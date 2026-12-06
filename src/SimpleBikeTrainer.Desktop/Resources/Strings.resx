@@ -1105,6 +1105,18 @@
   <data name="Ride_Next" xml:space="preserve">
     <value>Next: {0}  ·  {1}  ·  {2}</value>
   </data>
+  <data name="Ride_UpNext" xml:space="preserve">
+    <value>UP NEXT</value>
+  </data>
+  <data name="Ride_More" xml:space="preserve">
+    <value>More ride controls</value>
+  </data>
+  <data name="Ride_EasierShort" xml:space="preserve">
+    <value>−</value>
+  </data>
+  <data name="Ride_HarderShort" xml:space="preserve">
+    <value>+</value>
+  </data>
   <data name="Ride_LastStep" xml:space="preserve">
     <value>Last step</value>
   </data>

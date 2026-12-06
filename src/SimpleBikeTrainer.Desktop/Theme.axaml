@@ -138,6 +138,11 @@
         <Setter Property="BoxShadow" Value="{DynamicResource Shadow}" />
     </Style>
 
+    <!--  On a phone, MainView.axaml's "v|MainView.phone :is(Panel).page" style narrows it.  -->
+    <Style Selector=":is(Panel).page">
+        <Setter Property="Margin" Value="24" />
+    </Style>
+
     <Style Selector="Border.inset">
         <Setter Property="Background" Value="{DynamicResource InsetBrush}" />
         <Setter Property="CornerRadius" Value="{DynamicResource MdCornerRadius}" />

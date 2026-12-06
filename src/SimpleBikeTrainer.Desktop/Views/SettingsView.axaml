@@ -6,7 +6,7 @@
              xmlns:shadui="clr-namespace:ShadUI;assembly=ShadUI"
              xmlns:vm="using:SimpleBikeTrainer.Desktop.ViewModels"
              x:DataType="vm:SettingsViewModel">
-    <DockPanel Margin="24">
+    <DockPanel Classes="page">
         <Grid Margin="0,0,0,16"
               ColumnDefinitions="*,Auto"
               DockPanel.Dock="Top">
@@ -21,7 +21,8 @@
                 </StackPanel>
                 <TextBlock Classes="muted"
                            FontSize="12"
-                           Text="{Binding ConfigPath}" />
+                           Text="{Binding ConfigPath}"
+                           TextWrapping="Wrap" />
             </StackPanel>
             <StackPanel Grid.Column="1"
                         VerticalAlignment="Center"
@@ -42,9 +43,8 @@
                    Text="{Binding Error}" />
 
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-            <Grid MaxWidth="1400"
-                  HorizontalAlignment="Stretch"
-                  ColumnDefinitions="*,24,*">
+            <c:Columns MaxWidth="1400"
+                       HorizontalAlignment="Stretch">
 
                 <!--  Left: where rides come from and go to.  -->
                 <StackPanel Spacing="16">
@@ -58,7 +58,8 @@
                             <TextBlock Classes="muted"
                                        Text="{x:Static r:Strings.Settings_IntervalsNote}"
                                        TextWrapping="Wrap" />
-                            <Grid ColumnDefinitions="2*,12,*">
+                            <c:Columns MinColumnWidth="200"
+                                       Spacing="12">
                                 <StackPanel>
                                     <TextBlock Classes="muted"
                                                FontSize="12"
@@ -66,13 +67,13 @@
                                     <TextBox PasswordChar="•"
                                              Text="{Binding ApiKey}" />
                                 </StackPanel>
-                                <StackPanel Grid.Column="2">
+                                <StackPanel>
                                     <TextBlock Classes="muted"
                                                FontSize="12"
                                                Text="{x:Static r:Strings.Settings_AthleteId}" />
                                     <TextBox Text="{Binding AthleteId}" />
                                 </StackPanel>
-                            </Grid>
+                            </c:Columns>
                         </StackPanel>
                     </Border>
 
@@ -142,8 +143,7 @@
                 </StackPanel>
 
                 <!--  Right: the rider, the app and the hardware.  -->
-                <StackPanel Grid.Column="2"
-                            Spacing="16">
+                <StackPanel Spacing="16">
                     <TextBlock Classes="section"
                                Text="{x:Static r:Strings.Settings_RiderAndApp}" />
 
@@ -251,8 +251,7 @@
                         <StackPanel Spacing="10">
                             <TextBlock Classes="label"
                                        Text="{x:Static r:Strings.Settings_Appearance}" />
-                            <StackPanel Orientation="Horizontal"
-                                        Spacing="16">
+                            <WrapPanel ItemSpacing="16">
                                 <TextBlock Width="56"
                                            VerticalAlignment="Center"
                                            Classes="muted"
@@ -267,7 +266,7 @@
                                 <RadioButton Content="{x:Static r:Strings.Settings_ThemeDark}"
                                              GroupName="theme"
                                              IsChecked="{Binding ThemeDark}" />
-                            </StackPanel>
+                            </WrapPanel>
                             <CheckBox Content="{x:Static r:Strings.Settings_StartCountdown}"
                                       IsChecked="{Binding StartCountdown}" />
                             <CheckBox Content="{x:Static r:Strings.Settings_SoundCues}"
@@ -291,7 +290,7 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </Grid>
+            </c:Columns>
         </ScrollViewer>
     </DockPanel>
 </UserControl>
